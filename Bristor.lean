@@ -20,8 +20,9 @@ What is proved here, and how the chain closes:
   derived. Everything below is a consequence.
 
 Theorems over any commutative ring `α` (so they hold for ℤ, ℚ, ℝ, floats-as-reals):
-  `commutator`, `square_closed`, `jroll_is_reversal`.
-Counterexamples over ℤ: `not_assoc`, `not_alternative`, `not_norm_mult`, `not_quaternion`.
+  `commutator`, `square_closed`, `jroll_is_reversal`, `jroll_is_negation`, `sigma_automorphism`, `sigma_involution`.
+Counterexamples over ℤ: `not_assoc`, `not_alternative`, `not_norm_mult`, `not_quaternion`,
+`rev_not_automorphism`, `neg_not_automorphism`.
 
 Not proved (and not provable here): anything about renders, fields, statistics, or whether a
 statement is the right question. Lean checks the statement it is given.
@@ -104,6 +105,26 @@ i-roll product with the rank order reversed (the two conventions are one algebra
 theorem jroll_is_reversal (x y : B3 α) : jmul x y = rev (mul (rev x) (rev y)) := by
   cases x; cases y; simp only [jmul, mul, rev, B3.mk.injEq]; refine ⟨?_, ?_, ?_, ?_⟩ <;> grind
 
+/-- Negate every imaginary unit (1 fixed). -/
+def neg (x : B3 α) : B3 α := ⟨x.r, 0 - x.i, 0 - x.j, 0 - x.k⟩
+
+/-- The second relabelling: negating every unit ALSO turns the i-roll into the j-roll.
+A product of two units keeps its sign but lands on a negated unit, so every cross sign flips. -/
+theorem jroll_is_negation (x y : B3 α) : jmul x y = neg (mul (neg x) (neg y)) := by
+  cases x; cases y; simp only [jmul, mul, neg, B3.mk.injEq]; refine ⟨?_, ?_, ?_, ?_⟩ <;> grind
+
+/-- σ = reverse the ranks, then negate: e_a ↦ −e_{n+1−a} (here i ↦ −k, j ↦ −j, k ↦ −i; with two units
+i ↦ −j, j ↦ −i). Each half turns the i-roll into the j-roll, so the pair turns it back into itself. -/
+def sigma (x : B3 α) : B3 α := neg (rev x)
+
+/-- σ is an automorphism of the i-roll: the i-roll ↔ j-roll relabelling, done both ways round. -/
+theorem sigma_automorphism (x y : B3 α) : mul (sigma x) (sigma y) = sigma (mul x y) := by
+  cases x; cases y; simp only [sigma, neg, rev, mul, B3.mk.injEq]; refine ⟨?_, ?_, ?_, ?_⟩ <;> grind
+
+/-- σ undoes itself (order two). -/
+theorem sigma_involution (x : B3 α) : sigma (sigma x) = x := by
+  cases x; simp only [sigma, neg, rev, B3.mk.injEq]; refine ⟨?_, ?_, ?_, ?_⟩ <;> grind
+
 end ring
 
 /-! ## The table and the counterexamples (over ℤ, checked by evaluation) -/
@@ -145,5 +166,12 @@ theorem not_norm_mult : norm2 (mul (⟨1, 1, 0, 0⟩ : B3 Int) ⟨1, 0, 1, 0⟩)
 
 /-- Not the quaternions: i·j = +j here, and k (Hamilton's i·j) does not appear. -/
 theorem not_quaternion : mul (e 1) (e 2) = e 2 ∧ mul (e 1) (e 2) ≠ e 3 := by decide
+
+/-- Neither half alone is an automorphism: each turns the i-roll into the j-roll, not into itself.
+rev: rev i · rev j = k·j = −j, but rev (i·j) = rev j = +j. -/
+theorem rev_not_automorphism : mul (rev (e 1)) (rev (e 2)) ≠ rev (mul (e 1) (e 2)) := by decide
+
+/-- neg: (−i)(−j) = i·j = +j, but neg (i·j) = −j. -/
+theorem neg_not_automorphism : mul (neg (e 1)) (neg (e 2)) ≠ neg (mul (e 1) (e 2)) := by decide
 
 end B3
