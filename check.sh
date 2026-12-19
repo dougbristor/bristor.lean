@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: MIT  (c) 2026 Doug Bristor, bristorbrot.org · https://github.com/dougbristor/bristor.lean — attribution requested, not required
 # check.sh — prove Bristor.lean and PlaneCount.lean, check them against the shipped test vectors, and prove the checks can fire.
 #   LEAN=<path to lean binary> ./check.sh      (default: `lean` on PATH)
 # PASS needs all of:

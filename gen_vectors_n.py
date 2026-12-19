@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: MIT  (c) 2026 Doug Bristor, bristorbrot.org
+# SPDX-License-Identifier: MIT  (c) 2026 Doug Bristor, bristorbrot.org · https://github.com/dougbristor/bristor.lean
 """gen_vectors_n.py — the test vectors in vectors/vectors.json (EVERY rank in the file: n = 2, 3, 4, 5, 7) as checks on
 PlaneCount.lean's general-rank `BN.mulV`. The B3-only gen_vectors.py checks Bristor.lean; this one checks that the
 rank-recursive product reproduces the vectors at the ranks the plane theorem is about.

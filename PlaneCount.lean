@@ -1,4 +1,4 @@
--- SPDX-License-Identifier: MIT  (c) 2026 Doug Bristor, bristorbrot.org — attribution requested, not required
+-- SPDX-License-Identifier: MIT  (c) 2026 Doug Bristor, bristorbrot.org · https://github.com/dougbristor/bristor.lean — attribution requested, not required
 /-!
 # The 2ⁿ − 1 complex planes of the ranked multiplication, at every rank (core Lean 4, no Mathlib)
 

@@ -1,4 +1,4 @@
--- SPDX-License-Identifier: MIT  (c) 2026 Doug Bristor, bristorbrot.org
+-- SPDX-License-Identifier: MIT  (c) 2026 Doug Bristor, bristorbrot.org · https://github.com/dougbristor/bristor.lean
 /-! Bridge (check.sh prepends Bristor.lean and PlaneCount.lean): at n = 3 the rank-recursive
 product of PlaneCount.lean is Bristor.lean's audited `B3.mul`, on all inputs over any commutative ring.
 Unfolds `BN.mulV` itself (not the `mulV_cons` lemma), so a broken definition fails HERE on its own. -/

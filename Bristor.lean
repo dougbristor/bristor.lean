@@ -1,11 +1,11 @@
--- SPDX-License-Identifier: MIT  (c) 2026 Doug Bristor, bristorbrot.org — attribution requested, not required
+-- SPDX-License-Identifier: MIT  (c) 2026 Doug Bristor, bristorbrot.org · https://github.com/dougbristor/bristor.lean — attribution requested, not required
 /-!
 # B3 — the Bristorian (imordial) product in Lean 4 (core only, no Mathlib)
 
 Doug Bristor's Bristorian algebra (bristorbrot.org), checked in Lean 2026-11-20.
 The rule is a choice; what follows from it is not. Lean checks the second part.
 
-The spec is the one-line rule (the i-roll convention):
+The spec is Doug's one-line rule (the i-roll convention):
 
     e_a · e_b = sgn(b − a) · e_b   (a ≠ b)      e_a · e_a = −1      1 is the identity
 
@@ -108,7 +108,7 @@ theorem jroll_is_reversal (x y : B3 α) : jmul x y = rev (mul (rev x) (rev y)) :
 /-- Negate every imaginary unit (1 fixed). -/
 def neg (x : B3 α) : B3 α := ⟨x.r, 0 - x.i, 0 - x.j, 0 - x.k⟩
 
-/-- The second relabelling: negating every unit ALSO turns the i-roll into the j-roll.
+/-- The second relabelling (Doug Bristor, 2026-12-17): negating every unit ALSO turns the i-roll into the j-roll.
 A product of two units keeps its sign but lands on a negated unit, so every cross sign flips. -/
 theorem jroll_is_negation (x y : B3 α) : jmul x y = neg (mul (neg x) (neg y)) := by
   cases x; cases y; simp only [jmul, mul, neg, B3.mk.injEq]; refine ⟨?_, ?_, ?_, ?_⟩ <;> grind
@@ -136,7 +136,7 @@ def e : Fin 4 → B3 Int
   | 2 => ⟨0, 0, 1, 0⟩
   | 3 => ⟨0, 0, 0, 1⟩
 
-/-- The one-line rule, written as the rule and nothing else. -/
+/-- Doug's one-line rule, written as the rule and nothing else. -/
 def rule (a b : Fin 4) : B3 Int :=
   if a = 0 then e b
   else if b = 0 then e a
