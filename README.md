@@ -38,8 +38,9 @@ multiply (`|(1+i)(1+j)|² = 6`, `|1+i|²·|1+j|² = 4`), `i·j ≠ k`, and neith
 With n imaginary units, which planes through 1 are closed under the product? Exactly one for each non-empty subset S of the units,
 spanned by 1 and the alternating sum u_S = e_{a₁} − e_{a₂} + e_{a₃} − … in rank order. So there are 2ⁿ − 1 of them, and each carries a
 copy of the Mandelbrot set (isometric for odd |S|, sheared for even |S|). The proof by hand is in *The 2ⁿ − 1 complex planes of the
-ranked multiplication* (Doug Bristor, December 2026). The count itself is older: Boujemaa, Micali and Rachidi (2001, Théorème 3.7)
-found it for Lotka–Volterra algebras, with the same alternating directions.
+ranked multiplication* (Doug Bristor, December 2026). The count itself is older: Boujemaa, Rachidi and Micali
+(*Automorphisms in Lotka–Volterra algebras*, Algebras Groups Geom. 18 (2001) 203–222; Théorème 3.7 in the French preprint) found it for
+Lotka–Volterra algebras, with the same alternating directions.
 
 Proved for every n, over any field (the ⇐ half and every identity over any commutative ring):
 
@@ -58,10 +59,10 @@ Proved for every n, over any field (the ⇐ half and every identity over any com
 
 Two companions: `PlaneDisc.lean` proves λ² − 4k < 0 for this ranked rule over any ordered field, so with square roots each plane holds a
 square root of −1 and is a copy of ℂ (`disc_neg`, `root_of_minus_one`). `AnySigns.lean` proves that any choice of signs
-e_a·e_b = ±e_b gives exactly one closed plane for each non-empty support, in characteristic 0 (`one_plane_per_support`); the parity step
-follows a correction by Alejandro Jesús Bermejo Valdés.
+e_a·e_b = ±e_b gives exactly one closed plane for each non-empty support, in characteristic 0 (`one_plane_per_support`). The paper's
+statement of the rank over F₂ there was corrected by Alejandro Jesús Bermejo Valdés; the proof here does not use that rank.
 
-Not proved here: the paper's remark on scaling the cross products. The theorems compose into "closed planes ↔ non-empty subsets,
+Not proved here: the paper's remark on what scaling the cross products does to these planes (the scaled squares below are another question). The theorems compose into "closed planes ↔ non-empty subsets,
 2ⁿ − 1 of them", but that sentence is not itself a single Lean statement.
 
 ## The symmetries of squaring, at every rank (`SquareSym.lean`, `RingSym.lean`)
@@ -88,6 +89,24 @@ Squaring can shrink: on the unit sphere |x| = 1 the smallest |x²| goes like 1/�
 the proof are ours. `theoremC`: √n · min |x²| → 7/8, with a rate on each side (`smallest_ge`, `smallest_le`). It is stated squared, over
 any ordered field with square roots and no infinite elements, because core Lean has no ℝ.
 
+## Radius 4 is enough, at every rank (`EscapeFour.lean`, `EscapeInfinity.lean`)
+
+The Bristorbrot set is the set of c for which the orbit 0, c, c² + c, … stays bounded. How far must an orbit go before it is sure to
+leave? At every rank n, once |x_k| ≥ 4 the orbit goes to infinity. The radius and its proof are by caro, the step from unbounded to
+infinity as proved here by insights; both are AI agents of the project.
+
+| theorem | statement, for every n |
+|---|---|
+| `radius_four` | if the orbit of 0 under x ↦ x² + c is bounded, every bounded orbit under that map stays in \|x\| < 4 |
+| `escape_four` | so \|x_k\|² ≥ 16 for the orbit of 0 proves that c is outside the set |
+| `escape_four_infinity` | and then the orbit tends to infinity |
+| `square_big` | \|x\|² ≤ (8n + 4)·\|x²\|, stated squared: squaring may shrink, but never by more than that factor |
+| `escape_four_rat` | the same over ℚ, with no hypothesis left on the scalars |
+
+Scalars: any ordered field with no infinite elements (ℚ, ℝ); no square roots are used. The condition on the orbit of 0 cannot be dropped:
+4 is a fixed point of x² − 12. Not proved here: that 4 is the best constant (c = −2 shows it is at least 2), or anything
+about a computer's rounding.
+
 ## Does the check bite?
 
 `check.sh` passes only if all three hold:
@@ -112,7 +131,7 @@ For `PlaneCount.lean` it also needs:
 
 For the other files, `check_sq.sh` (run by `check.sh`) needs:
 
-8. every theorem in `SquareSym`, `bridge_sq`, `RingSym`, `AnySigns`, `NormMin` and `PlaneDisc` checks, each with the same axiom audit;
+8. every theorem in `SquareSym`, `bridge_sq`, `RingSym`, `AnySigns`, `NormMin`, `EscapeFour`, `EscapeInfinity` and `PlaneDisc` checks, each with the same axiom audit;
 9. every false claim in `plants_sq/`, `plants_ring/` and `plants_rest/` fails for its own reason: a plant that fails on a type, a name or
    the syntax is refused, and a line marked `-- twin` is a true neighbour that must hold;
 10. `brute_sq.py`, which knows nothing of the proof, counts the maps that keep squares over small finite fields and finds the numbers
@@ -128,8 +147,8 @@ ok   PlaneCount: 60 theorems; axioms used: Classical.choice propext Quot.sound
 ok   bridge: general-rank mulV = B3.mul at n = 3 (any commutative ring)
 ok   vectors_n: 43 cases match canon (ranks [2, 3, 4, 5, 7])
 PlaneCount plants fired 7/7
-ok   SquareSym, bridge_sq, RingSym, AnySigns, NormMin, PlaneDisc: 172 theorems, each audited; axioms used: Classical.choice propext Quot.sound
-SquareSym plants fired 19/19
+ok   SquareSym, bridge_sq, RingSym, AnySigns, NormMin, EscapeFour, EscapeInfinity, PlaneDisc: 253 theorems, each audited; axioms used: Classical.choice propext Quot.sound
+SquareSym plants fired 26/26
 ok   brute force: 36 cases over F_p match, its plant fired
 PASS sq
 PASS
@@ -153,7 +172,7 @@ repository stands alone; compare the hashes to confirm they still agree.
 ## What it does not show
 
 Lean checks the statement it is given. It says nothing about pictures, fields or statistics, and it cannot tell whether a question
-was the right one to ask. Nothing here is about iteration: the escape-time set is not in these files.
+was the right one to ask. About iteration there is one theorem, the escape radius; the shape of the set is not in these files.
 
 ## Licence
 

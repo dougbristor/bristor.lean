@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: MIT  (c) 2026 Doug Bristor, bristorbrot.org · https://github.com/dougbristor/bristor.lean — attribution requested, not required
 # check_sq.sh: Theorems A and B (SquareSym.lean) at every rank n >= 2, the B3 bridge, the dial t (RingSym.lean: dihedral at t^2 = 4,
-# rank ladder), their plants, and the brute-force count.
-#   LEAN=<path> ./check_sq.sh        (~10 s: three jobs side by side). Called by check.sh.
+# rank ladder), Theorem C (NormMin.lean), the escape radius (EscapeFour.lean, EscapeInfinity.lean), their plants, and the brute-force count.
+#   LEAN=<path> ./check_sq.sh        (~1 min on two cores: jobs side by side). Called by check.sh.
 # PASS needs: (1) no error, no sorry, only Lean's standard axioms; (2) every plant errors inside its OWN lines, and nothing
 # above the plants errors (all plants share one file, so the base is checked once); (3) brute_sq.py agrees over F_p.
 set -u
@@ -13,18 +13,18 @@ case "$LEAN" in /*|"") ;; *) LEAN="$PWD/$LEAN";; esac
 tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT; fail=0
 cp "$here/lean-toolchain" "$tmp/" 2>/dev/null; cd "$tmp" || exit 2     # elan reads the pinned toolchain from the folder it runs in
 mod() { local m="$1" imp="$2"; shift 2; { [ -n "$imp" ] && echo "import $imp"; cat "$@"; } > "$tmp/$m.lean"; (cd "$tmp" && LEAN_PATH="$tmp" "$LEAN" -j2 -o "$m.olean" "$m.lean") > "$tmp/$m.out" 2>&1; echo $? > "$tmp/$m.rc"; }
-src="SquareSym bridge_sq RingSym AnySigns NormMin PlaneDisc"
+src="SquareSym bridge_sq RingSym AnySigns NormMin EscapeFour EscapeInfinity PlaneDisc"
 thms=$(for f in $src; do ns=AN; [ $f = PlaneDisc ] && ns=BN; grep -oE "^theorem [A-Za-z_0-9.']+" "$here/$f.lean" | awk -v n=$ns '{print n "." $2}'; done); nt=$(wc -w <<<"$thms")
 # each module is checked once, side by side where the imports allow; the audit and the plants then import them all
 python3 -I "$here/brute_sq.py" > "$tmp/brute.out" 2>&1 & b=$!
 ( mod mP "" "$here/PlaneCount.lean"; mod mD mP "$here/PlaneDisc.lean" ) & pd=$!
 mod mB "" "$here/Bristor.lean" "$here/SquareSym.lean" "$here/bridge_sq.lean"
 mod mS mB "$here/AnySigns.lean" & ps=$!
-mod mR mB "$here/RingSym.lean"; mod mN mR "$here/NormMin.lean"
+mod mR mB "$here/RingSym.lean"; mod mN mR "$here/NormMin.lean"; mod mE mN "$here/EscapeFour.lean"; mod mI mE "$here/EscapeInfinity.lean"
 wait $pd $ps
 cat "$tmp"/m?.out > "$tmp/base.out"; rcb=$(cat "$tmp"/m?.rc | sort -n | tail -1); imports="import mD
 import mS
-import mN"
+import mI"
 export LEAN_PATH="$tmp"
 { echo "$imports"; for t in $thms; do echo "#print axioms $t"; done; } > "$tmp/clean.lean"
 echo "$imports" > "$tmp/plants.lean"; at=3; : > "$tmp/ranges"
@@ -41,7 +41,7 @@ na=$(grep -cE "^'(AN|BN)\..*(depends on axioms|does not depend on any axioms)" "
 if [ $rcb -ne 0 ] || [ $rc -ne 0 ] || cat "$tmp/base.out" "$tmp/clean.out" | grep -qi "sorry\|error"; then echo "FAIL SquareSym theorems (base rc=$rcb, audit rc=$rc)"; cat "$tmp/base.out" "$tmp/clean.out" | head -20; fail=1
 elif [ -n "$(grep -vxE 'propext|Classical\.choice|Quot\.sound' <<<"$ax")" ]; then echo "FAIL SquareSym: an axiom outside the standard three:" $ax; fail=1
 elif [ "$na" -ne "$nt" ]; then echo "FAIL SquareSym: $na axiom reports for $nt theorems"; fail=1
-else echo "ok   SquareSym, bridge_sq, RingSym, AnySigns, NormMin, PlaneDisc: $nt theorems, each audited; axioms used:" $ax; fi
+else echo "ok   SquareSym, bridge_sq, RingSym, AnySigns, NormMin, EscapeFour, EscapeInfinity, PlaneDisc: $nt theorems, each audited; axioms used:" $ax; fi
 lines=$(grep -E "^[^ ]*plants\.lean:[0-9]+:[0-9]+: (error|warning: declaration uses)" "$tmp/plants.out" | sed -E 's/.*plants\.lean:([0-9]+):.*/\1/')
 for l in $lines; do [ "$l" -le 3 ] && { echo "FAIL the import of the base errors"; fail=1; break; }; done
 # a plant that fails on a type, a name or the syntax says nothing about its claim (12-22: r2 and r7 failed only because Int is no field)
