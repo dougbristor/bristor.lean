@@ -1,6 +1,7 @@
 # bristor.lean
 
-The Bristorian product, checked in [Lean 4](https://lean-lang.org/): the rank-3 table (B3), and the 2ⁿ − 1 complex planes at every rank.
+The Bristorian product, checked in [Lean 4](https://lean-lang.org/): the rank-3 table (B3), and at every rank the 2ⁿ − 1 complex planes, the
+symmetries of squaring, and the smallest square on the unit sphere.
 
 Bristorian algebra is Doug Bristor's number system behind the [Bristorbrot](https://bristorbrot.org). Its numbers are **imordials**
 (imaginary + ordinal: ranked imaginary units). It is not the quaternions: the units share the letters i, j, k and nothing else.
@@ -55,9 +56,37 @@ Proved for every n, over any field (the ⇐ half and every identity over any com
 | `nonempty_count` | there are 2ⁿ − 1 non-empty S |
 | `same_sign_not_closed` | control: i + j is not closed, for any multiple |
 
-Not proved here: the paper's remark that any choice of signs gives 2ⁿ − 1 planes; the inequality λ² − 4k < 0 that makes each plane a
-copy of ℂ (the identities above give it by arithmetic); the remark on scaling the cross products. The theorems compose into
-"closed planes ↔ non-empty subsets, 2ⁿ − 1 of them", but that sentence is not itself a single Lean statement.
+Two companions: `PlaneDisc.lean` proves λ² − 4k < 0 for this ranked rule over any ordered field, so with square roots each plane holds a
+square root of −1 and is a copy of ℂ (`disc_neg`, `root_of_minus_one`). `AnySigns.lean` proves that any choice of signs
+e_a·e_b = ±e_b gives exactly one closed plane for each non-empty support, in characteristic 0 (`one_plane_per_support`); the parity step
+follows a correction by Alejandro Jesús Bermejo Valdés.
+
+Not proved here: the paper's remark on scaling the cross products. The theorems compose into "closed planes ↔ non-empty subsets,
+2ⁿ − 1 of them", but that sentence is not itself a single Lean statement.
+
+## The symmetries of squaring, at every rank (`SquareSym.lean`, `RingSym.lean`)
+
+Alejandro Jesús Bermejo Valdés suggested the first two statements below (the maps that keep squares; never isomorphic to the opposite),
+and the claim at t = ±2. The proofs are ours. Scalars: any field with 2 ≠ 0; `theoremA`
+also needs 3 ≠ 0 (over F₃, t = 1 is a case of t² = 4). The versions with t in `RingSym.lean` need only 2 ≠ 0.
+
+| theorem | statement, for every n ≥ 2 |
+|---|---|
+| `theoremA`, `symmetries_exist` | the linear onto maps with L(x²) = L(x)² are exactly the identity and σ: e_m ↦ −e_{n+1−m} |
+| `not_iso_opposite` | the algebra is not isomorphic to its opposite |
+| `automorphisms` | so the automorphisms are exactly 1 and σ |
+| `no_derivations` | D(x²) = D(x)x + xD(x) forces D = 0 |
+| `theoremA_B3` (`bridge_sq.lean`) | the first statement for `B3.mul` itself |
+| `dihedral`, `two_only` | with every cross product scaled by t ≠ 0: at t² = 4 the maps that keep squares are the 2(n+1) turns and flips of a ring of n + 1 points; at any other t only 1 and σ |
+| `automorphismsT` | the full product has only 1 and σ, at every t ≠ 0 |
+| `skip_mul` | leaving out one unit is a copy of rank n inside rank n + 1, at every t |
+| `bv_same_square`, `bv_six` | Bermejo Valdés's own rank-2 family ([arXiv:2610.12483](https://arxiv.org/abs/2610.12483)) has the same square after j ↦ −j. The two products differ |
+
+## The smallest square (`NormMin.lean`)
+
+Squaring can shrink: on the unit sphere |x| = 1 the smallest |x²| goes like 1/√n. Bermejo Valdés suggested that order; the constant 7/8 and
+the proof are ours. `theoremC`: √n · min |x²| → 7/8, with a rate on each side (`smallest_ge`, `smallest_le`). It is stated squared, over
+any ordered field with square roots and no infinite elements, because core Lean has no ℝ.
 
 ## Does the check bite?
 
@@ -81,6 +110,16 @@ For `PlaneCount.lean` it also needs:
 7. every false claim in `plants_pc/` fails inside the plant: λ = 0 at even k, i + j closed, 2ⁿ instead of 2ⁿ − 1, the other convention's
    sign, a `sorry`, the sheared root at odd k, and the product matching the j-roll column at rank 2.
 
+For the other files, `check_sq.sh` (run by `check.sh`) needs:
+
+8. every theorem in `SquareSym`, `bridge_sq`, `RingSym`, `AnySigns`, `NormMin` and `PlaneDisc` checks, each with the same axiom audit;
+9. every false claim in `plants_sq/`, `plants_ring/` and `plants_rest/` fails for its own reason: a plant that fails on a type, a name or
+   the syntax is refused, and a line marked `-- twin` is a true neighbour that must hold;
+10. `brute_sq.py`, which knows nothing of the proof, counts the maps that keep squares over small finite fields and finds the numbers
+   the theorems predict.
+
+`brute_ranks.py` (the same count at ranks 2 to 8, needs numpy) and `brute_rest.py` (sign matrices and the bounds of `theoremC`) are run by hand.
+
 ```
 ok   18 theorems; axioms used: Classical.choice propext Quot.sound
 ok   vectors: 19 B3 cases match canon
@@ -89,6 +128,10 @@ ok   PlaneCount: 60 theorems; axioms used: Classical.choice propext Quot.sound
 ok   bridge: general-rank mulV = B3.mul at n = 3 (any commutative ring)
 ok   vectors_n: 43 cases match canon (ranks [2, 3, 4, 5, 7])
 PlaneCount plants fired 7/7
+ok   SquareSym, bridge_sq, RingSym, AnySigns, NormMin, PlaneDisc: 172 theorems, each audited; axioms used: Classical.choice propext Quot.sound
+SquareSym plants fired 19/19
+ok   brute force: 36 cases over F_p match, its plant fired
+PASS sq
 PASS
 ```
 
@@ -98,7 +141,7 @@ Core Lean only: no Mathlib and no Lake project. The built-in `grind` tactic's ri
 
 ```bash
 curl https://elan.lean-lang.org/elan-init.sh -sSf | sh    # Lean's installer; the toolchain is pinned in lean-toolchain
-./check.sh                                                 # about 30 seconds; needs python3
+./check.sh                                                 # about a minute on two cores; needs python3
 ```
 
 ## Where the vectors come from
@@ -110,7 +153,7 @@ repository stands alone; compare the hashes to confirm they still agree.
 ## What it does not show
 
 Lean checks the statement it is given. It says nothing about pictures, fields or statistics, and it cannot tell whether a question
-was the right one to ask. The rank-3 table is `Bristor.lean`; the rank-n product and the plane theorem are `PlaneCount.lean`. Other rank-n results are not yet formalised here.
+was the right one to ask. Nothing here is about iteration: the escape-time set is not in these files.
 
 ## Licence
 
