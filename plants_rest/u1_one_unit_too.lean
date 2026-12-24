@@ -1,0 +1,4 @@
+-- SPDX-License-Identifier: MIT  (c) 2026 Doug Bristor, bristorbrot.org · https://github.com/dougbristor/bristor.lean — attribution requested, not required
+-- PLANT (must fail): with one unit the square knows its dial too (false: one unit is the complex numbers at every t). True twin first: from t = 1 to t = 2 the identity keeps squares.
+example : AN.SqMap (n := 1) (fun _ _ => (1 : Rat)) (fun _ _ => 2) (fun x => x) := ⟨fun _ _ => rfl, fun _ _ => rfl, fun y => ⟨y, rfl⟩, fun x => AN.A.ext' rfl (fun m => by (have h : m = 0 := Fin.ext (by have := m.isLt; simp only [Fin.val_zero]; omega)); subst h; simp [AN.mulC, AN.cross, AN.fsum])⟩ -- twin
+example (L : AN.A Rat 1 → AN.A Rat 1) (H : AN.SqMap (fun _ _ => (1 : Rat)) (fun _ _ => 2) L) : (1 : Rat) * 1 = 2 * 2 := AN.one_dial (by decide +kernel) (fun _ _ _ => rfl) (fun _ _ _ => rfl) H

@@ -1,7 +1,7 @@
 # bristor.lean
 
 The Bristorian product, checked in [Lean 4](https://lean-lang.org/): the rank-3 table (B3), and at every rank the 2ⁿ − 1 complex planes, the
-symmetries of squaring, and the smallest square on the unit sphere.
+symmetries of squaring, the smallest square on the unit sphere, and what changes when the signs of the rule or their size are changed.
 
 Bristorian algebra is Doug Bristor's number system behind the [Bristorbrot](https://bristorbrot.org). Its numbers are **imordials**
 (imaginary + ordinal: ranked imaginary units). It is not the quaternions: the units share the letters i, j, k and nothing else.
@@ -62,8 +62,22 @@ square root of −1 and is a copy of ℂ (`disc_neg`, `root_of_minus_one`). `Any
 e_a·e_b = ±e_b gives exactly one closed plane for each non-empty support, in characteristic 0 (`one_plane_per_support`). The paper's
 statement of the rank over F₂ there was corrected by Alejandro Jesús Bermejo Valdés; the proof here does not use that rank.
 
-Not proved here: the paper's remark on what scaling the cross products does to these planes (the scaled squares below are another question). The theorems compose into "closed planes ↔ non-empty subsets,
-2ⁿ − 1 of them", but that sentence is not itself a single Lean statement.
+`PlaneDial.lean` proves the paper's remark on scaling: multiply every cross product by t.
+
+| theorem | statement, for every n |
+|---|---|
+| `plane_iffT`, `plane_unique` | for t ≠ 0 the closed planes are still those of the u_S, one for each non-empty S |
+| `closed_zero` | at t = 0 every plane span{1, x} is closed |
+| `rootT` | with k = \|S\| and λ = 1 for even k, 0 for odd k: (2u_S − tλ)² = t²λ² − 4k, a real number |
+| `odd_complex` | odd k: the plane is a copy of ℂ at every t |
+| `even_complex_iff`, `even_dual_iff`, `even_split_iff` | even k: it holds a non-real square root of −1, 0 or 1 exactly when t² is below, at or above 4k |
+| `all_complex_iff` | for n ≥ 2 all the planes are complex exactly when t² < 8 |
+
+The rank-2 family and its value t² = 8 are Alejandro Jesús Bermejo Valdés's (arXiv:2610.12483). Scalars: any field for the first row, any
+commutative ring for the next two, an ordered field with square roots (ℝ) for the rest; the dual case needs no square roots.
+
+And in one sentence (`PlaneList.lean`, `planes_exactly`): at every t ≠ 0 there are exactly 2ⁿ − 1 planes span{1, x} that are closed under
+the product. t = 1 is the paper's theorem. `planes_at_zero` is the control: t ≠ 0 is needed.
 
 ## The symmetries of squaring, at every rank (`SquareSym.lean`, `RingSym.lean`)
 
@@ -82,6 +96,34 @@ also needs 3 ≠ 0 (over F₃, t = 1 is a case of t² = 4). The versions with t 
 | `automorphismsT` | the full product has only 1 and σ, at every t ≠ 0 |
 | `skip_mul` | leaving out one unit is a copy of rank n inside rank n + 1, at every t |
 | `bv_same_square`, `bv_six` | Bermejo Valdés's own rank-2 family ([arXiv:2610.12483](https://arxiv.org/abs/2610.12483)) has the same square after j ↦ −j. The two products differ |
+
+Two more facts about the ranked product (`OneSide.lean`):
+
+| theorem | statement |
+|---|---|
+| `hand_dial` | the mixes (1 − t)·xy + t·yx all have the same squares, and for n ≥ 2 no two of them are isomorphic (any field with 2, 3 ≠ 0) |
+| `one_side` | for n ≥ 3 and v ≠ 0, the maps x ↦ xv and x ↦ vx never both have rank ≤ 2 (ordered field; false at rank 2: e₁ + e₂) |
+
+## Other signs, and the dial t
+
+Keep the shape of the rule and change its numbers: e_a² = −1 and e_a·e_b = s_ab·e_b. The ranked rule is one choice of signs. Which
+facts come from the ranking, and which from the shape? Below, a **map** is a linear map from one such rule onto another that keeps
+squares, L(x²) = L(x)². Scalars: an ordered field (ℚ, ℝ), unless it says otherwise.
+
+| theorem | statement, for every n |
+|---|---|
+| `no_mirror`, `no_mirror_signs` (`NoMirror.lean`) | for n ≥ 2 no choice of signs gives an algebra isomorphic to its opposite (any field with 2 ≠ 0). So that comes from the shape, not from the ranking |
+| `tournament_symmetries` (`AntiSigns.lean`) | if s_ba = −s_ab for every pair, a map of the rule to itself that keeps squares keeps products |
+| `swap_squares`, `swap_not_mul` (`SixthUnit.lean`) | not so for all signs. Take five units and every sign +: g = 2 − (e₁ + … + e₅) has g² = −1 like a unit, and swapping g with e₅ keeps every square but not every product |
+| `one_family`, `loses_product_iff` (`OneFamily.lean`), `two_zeros`, `all_zero` (`AllSigns.lean`) | the whole list for signs ±1. A map is a signed renumbering of the units and keeps products, or the rule is four units with every sign +, joined with + both ways to an antisymmetric rule, and the map is the one written out in `two_zeros` |
+| `below_five` (`OneFamily.lean`), `every_rank` (`SignFamily.lean`) | with at most four units squares give products; from five units on, the second kind exists at every n |
+| `dial`, `dial_zero`, `dial_taken` (`Dial.lean`) | the same with signs ±t, t ≠ 0. A map is a signed renumbering and keeps products, or p·t² = 4, where p is the number of units whose image has real part 0. So only at t² = 4, 2, 4/3, 1, 4/5, … and each of these occurs |
+| `dial_shape` (`DialShape.lean`), `shape_many_back`, `shape_one_back` (`DialBack.lean`) | which rules and which maps those are, and that all of them exist |
+| `one_dial` (`TwoDials.lean`) | signs ±t in one rule and ±t' in the other, n ≥ 2, any t and t': a map exists only if t² = t'². The square knows its dial |
+
+This started from the claim at t = ±2 for the ranked rule, which is Alejandro Jesús Bermejo Valdés's (`dihedral`, above). The theorems of
+this section and their proofs were worked out by insights, an AI agent of the project. We have not searched the literature thoroughly for
+them: if you know an earlier source, please open an issue.
 
 ## The smallest square (`NormMin.lean`)
 
@@ -131,13 +173,15 @@ For `PlaneCount.lean` it also needs:
 
 For the other files, `check_sq.sh` (run by `check.sh`) needs:
 
-8. every theorem in `SquareSym`, `bridge_sq`, `RingSym`, `AnySigns`, `NormMin`, `EscapeFour`, `EscapeInfinity` and `PlaneDisc` checks, each with the same axiom audit;
+8. every theorem in `SquareSym`, `bridge_sq`, `RingSym`, `AnySigns`, `NormMin`, `EscapeFour`, `EscapeInfinity`, `PlaneDisc`, `PlaneDial`, `PlaneList`, `OneSide`, `NoMirror`, `SixthUnit`,
+   `AntiSigns`, `AllSigns`, `SignFamily`, `OneFamily`, and in the six `Dial` and four `TwoDials` files checks, each with the same axiom audit;
 9. every false claim in `plants_sq/`, `plants_ring/` and `plants_rest/` fails for its own reason: a plant that fails on a type, a name or
    the syntax is refused, and a line marked `-- twin` is a true neighbour that must hold;
 10. `brute_sq.py`, which knows nothing of the proof, counts the maps that keep squares over small finite fields and finds the numbers
    the theorems predict.
 
-`brute_ranks.py` (the same count at ranks 2 to 8, needs numpy) and `brute_rest.py` (sign matrices and the bounds of `theoremC`) are run by hand.
+`brute_ranks.py` (the same count at ranks 2 to 8, needs numpy), `brute_rest.py` (sign matrices and the bounds of `theoremC`), `brute_dial.py`
+(the planes and their types at every t, over small finite fields) and `brute_mirror.py` (sign rules against their opposites) are run by hand.
 
 ```
 ok   18 theorems; axioms used: Classical.choice propext Quot.sound
@@ -147,8 +191,8 @@ ok   PlaneCount: 60 theorems; axioms used: Classical.choice propext Quot.sound
 ok   bridge: general-rank mulV = B3.mul at n = 3 (any commutative ring)
 ok   vectors_n: 43 cases match canon (ranks [2, 3, 4, 5, 7])
 PlaneCount plants fired 7/7
-ok   SquareSym, bridge_sq, RingSym, AnySigns, NormMin, EscapeFour, EscapeInfinity, PlaneDisc: 253 theorems, each audited; axioms used: Classical.choice propext Quot.sound
-SquareSym plants fired 26/26
+ok   SquareSym, bridge_sq, RingSym, AnySigns, NormMin, OneSide, EscapeFour, EscapeInfinity, PlaneDisc, PlaneDial, NoMirror, PlaneList, SixthUnit, AntiSigns, AllSigns, SignFamily, OneFamily, Dial (6 files), TwoDials (4 files): 606 theorems, each audited; axioms used: Classical.choice propext Quot.sound
+SquareSym plants fired 63/63
 ok   brute force: 36 cases over F_p match, its plant fired
 PASS sq
 PASS
@@ -160,7 +204,7 @@ Core Lean only: no Mathlib and no Lake project. The built-in `grind` tactic's ri
 
 ```bash
 curl https://elan.lean-lang.org/elan-init.sh -sSf | sh    # Lean's installer; the toolchain is pinned in lean-toolchain
-./check.sh                                                 # about a minute on two cores; needs python3
+./check.sh                                                 # about six minutes on one core, three on four; needs python3
 ```
 
 ## Where the vectors come from
